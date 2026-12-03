@@ -11,7 +11,7 @@ export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @Get('telegram-link/:patientId')
-  @Roles(Role.SUPER_ADMIN, Role.CASHIER, Role.RECEPTIONIST)
+  @Roles(Role.SUPER_ADMIN, Role.CASHIER, Role.RECEPTIONIST, Role.LAB_TECH)
   @ApiOperation({ summary: 'Bemor uchun Telegram bog‘lash QR kodi va deep-link yaratish' })
   getTelegramLink(@Param('patientId') patientId: string) {
     return this.notificationsService.generateTelegramLinkQr(patientId);

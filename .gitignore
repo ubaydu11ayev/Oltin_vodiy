@@ -28,4 +28,5 @@ Thumbs.db
 # Backups & temp
 backups/
 *.sql.gz
+.local-clinic-data.json
 

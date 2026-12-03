@@ -297,6 +297,38 @@ export class VisitsService {
     });
   }
 
+  async getJournal(branchId: string, q?: string, limit = 100) {
+    const visits = await this.prisma.visit.findMany({
+      where: { branchId },
+      include: {
+        patient: true,
+        services: {
+          include: {
+            service: true,
+            assignedDoctor: { select: { id: true, fullName: true, roomNumber: true } },
+          },
+        },
+        consultations: {
+          include: { doctor: { select: { id: true, fullName: true } } },
+        },
+        labResults: { include: { items: true } },
+        prescriptions: { include: { items: true } },
+      },
+      orderBy: { visitDate: 'desc' },
+      take: limit,
+    });
+
+    if (!q?.trim()) return visits;
+    const term = q.trim().toLowerCase();
+    return visits.filter(
+      (v: any) =>
+        v.visitNumber?.toLowerCase().includes(term) ||
+        v.patient?.fullName?.toLowerCase().includes(term) ||
+        v.patient?.cardNumber?.toLowerCase().includes(term) ||
+        v.patient?.phone?.toLowerCase().includes(term),
+    );
+  }
+
   async findAll(params: { branchId: string; paymentStatus?: PaymentStatus; date?: string; page?: number; limit?: number }) {
     const page = Math.max(1, params.page || 1);
     const limit = Math.min(100, Math.max(1, params.limit || 25));

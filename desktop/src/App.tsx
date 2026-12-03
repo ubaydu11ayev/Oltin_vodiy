@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Activity,
   BarChart3,
+  BookOpen,
   CreditCard,
   FlaskConical,
   LogOut,
@@ -18,6 +19,7 @@ import { AdminPanel } from './panels/admin/AdminPanel';
 import { LoginPanel } from './panels/auth/LoginPanel';
 import { CashierPanel } from './panels/cashier/CashierPanel';
 import { DoctorPanel } from './panels/doctor/DoctorPanel';
+import { JournalPanel } from './panels/journal/JournalPanel';
 import { LabPanel } from './panels/lab/LabPanel';
 import { ReceptionPanel } from './panels/reception/ReceptionPanel';
 import { Role, useAuthStore } from './stores/useAuthStore';
@@ -27,7 +29,7 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 2, staleTime: 10000 } },
 });
 
-type TabKey = 'reception' | 'cashier' | 'doctor' | 'lab' | 'admin';
+type TabKey = 'reception' | 'cashier' | 'doctor' | 'lab' | 'journal' | 'admin';
 
 function defaultTabForRole(role: Role): TabKey {
   switch (role) {
@@ -88,6 +90,7 @@ const WorkspaceShell: React.FC = () => {
     { key: 'cashier', label: t('nav.cashier'), icon: <CreditCard className="w-4 h-4" />, roles: ['CASHIER'] },
     { key: 'doctor', label: t('nav.doctor'), icon: <Stethoscope className="w-4 h-4" />, roles: ['DOCTOR'] },
     { key: 'lab', label: t('nav.lab'), icon: <FlaskConical className="w-4 h-4" />, roles: ['LAB_TECH'] },
+    { key: 'journal', label: t('nav.journal'), icon: <BookOpen className="w-4 h-4" />, roles: ['SUPER_ADMIN', 'RECEPTIONIST', 'CASHIER', 'DOCTOR'] },
     { key: 'admin', label: t('nav.admin'), icon: <BarChart3 className="w-4 h-4" />, roles: ['SUPER_ADMIN'] },
   ];
 
@@ -162,6 +165,7 @@ const WorkspaceShell: React.FC = () => {
         {activeTab === 'cashier' && <CashierPanel />}
         {activeTab === 'doctor' && <DoctorPanel />}
         {activeTab === 'lab' && <LabPanel />}
+        {activeTab === 'journal' && <JournalPanel />}
         {activeTab === 'admin' && <AdminPanel />}
       </main>
     </div>

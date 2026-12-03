@@ -39,6 +39,13 @@ export class VisitsController {
     });
   }
 
+  @Get('journal')
+  @ApiOperation({ summary: 'Ixcham bemorlar va navbatlar jurnali' })
+  @ApiQuery({ name: 'q', required: false })
+  getJournal(@CurrentUser() actor: AuthUser, @Query('q') q?: string) {
+    return this.visitsService.getJournal(actor.branchId, q);
+  }
+
   @Get('queue')
   @ApiOperation({ summary: 'Jonli navbat (shifokor yoki bo‘lim bo‘yicha)' })
   @ApiQuery({ name: 'doctorId', required: false })

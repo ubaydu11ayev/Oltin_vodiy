@@ -1,5 +1,9 @@
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
+
+const DATA_FILE = path.resolve(process.cwd(), '.local-clinic-data.json');
 
 function matchWhere(row: any, where: any): boolean {
   if (!where) return true;
@@ -387,6 +391,57 @@ export function createInMemoryPrisma() {
   const notifications: any[] = [];
   const auditLogs: any[] = [];
 
+  if (fs.existsSync(DATA_FILE)) {
+    try {
+      const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+      const replaceArr = (target: any[], src?: any[]) => {
+        if (Array.isArray(src)) {
+          target.splice(0, target.length, ...src);
+        }
+      };
+      replaceArr(users, saved.users);
+      replaceArr(patients, saved.patients);
+      replaceArr(visits, saved.visits);
+      replaceArr(visitServices, saved.visitServices);
+      replaceArr(consultations, saved.consultations);
+      replaceArr(prescriptions, saved.prescriptions);
+      replaceArr(prescriptionItems, saved.prescriptionItems);
+      replaceArr(labResults, saved.labResults);
+      replaceArr(labResultItems, saved.labResultItems);
+      replaceArr(referrals, saved.referrals);
+      replaceArr(payments, saved.payments);
+      replaceArr(notifications, saved.notifications);
+      replaceArr(auditLogs, saved.auditLogs);
+    } catch {
+      // ignore corrupted local cache
+    }
+  }
+
+  function persistState() {
+    try {
+      fs.writeFileSync(
+        DATA_FILE,
+        JSON.stringify({
+          users,
+          patients,
+          visits,
+          visitServices,
+          consultations,
+          prescriptions,
+          prescriptionItems,
+          labResults,
+          labResultItems,
+          referrals,
+          payments,
+          notifications,
+          auditLogs,
+        }),
+      );
+    } catch {
+      // ignore disk write errors
+    }
+  }
+
   const findUser = (id: string) => users.find((u) => u.id === id) || null;
   const findService = (id: string) => services.find((s) => s.id === id) || null;
   const findPatient = (id: string) => patients.find((p) => p.id === id) || null;
@@ -483,12 +538,14 @@ export function createInMemoryPrisma() {
           ...args.data,
         };
         rows.push(row);
+        persistState();
         return hydrate(row);
       },
       update: async (args: any) => {
         const idx = rows.findIndex((r) => matchWhere(r, args.where));
         if (idx === -1) throw new Error('Record not found');
         rows[idx] = { ...rows[idx], ...args.data, updatedAt: new Date() };
+        persistState();
         return hydrate(rows[idx]);
       },
       updateMany: async (args: any) => {
@@ -499,12 +556,14 @@ export function createInMemoryPrisma() {
             count++;
           }
         }
+        persistState();
         return { count };
       },
       upsert: async (args: any) => {
         const idx = rows.findIndex((r) => matchWhere(r, args.where));
         if (idx >= 0) {
           rows[idx] = { ...rows[idx], ...args.update, updatedAt: new Date() };
+          persistState();
           return hydrate(rows[idx]);
         }
         return table.create({ data: args.create });
@@ -514,6 +573,7 @@ export function createInMemoryPrisma() {
         for (let i = rows.length - 1; i >= 0; i--) {
           if (matchWhere(rows[i], args.where)) rows.splice(i, 1);
         }
+        persistState();
         return { count: before - rows.length };
       },
     };
@@ -553,6 +613,7 @@ export function createInMemoryPrisma() {
         });
       }
     }
+    persistState();
     return hydrateVisit(visitRow);
   };
 
@@ -566,6 +627,7 @@ export function createInMemoryPrisma() {
         prescriptionItems.push({ id: crypto.randomUUID(), prescriptionId: rxRow.id, ...it });
       }
     }
+    persistState();
     return { ...rxRow, doctor: findUser(rxRow.doctorId), items: prescriptionItems.filter((i) => i.prescriptionId === rxRow.id) };
   };
 
@@ -579,6 +641,7 @@ export function createInMemoryPrisma() {
         labResultItems.push({ id: crypto.randomUUID(), labResultId: lrRow.id, ...it });
       }
     }
+    persistState();
     return { ...lrRow, items: labResultItems.filter((i) => i.labResultId === lrRow.id) };
   };
   labTable.update = async (args: any) => {

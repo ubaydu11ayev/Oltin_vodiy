@@ -255,24 +255,55 @@ export const ReceptionPanel: React.FC = () => {
             </button>
 
             {patientHistory?.visits?.length > 0 && (
-              <div className="pt-4 border-t space-y-2">
-                <h3 className="font-semibold text-sm text-slate-700">
-                  Oldingi tashriflar va tashxislar ({selectedPatient.cardNumber})
+              <div className="pt-4 border-t space-y-3">
+                <h3 className="font-semibold text-sm text-slate-800">
+                  Oldingi tashriflar, muolaja qog‘ozlari va navbat raqamlari ({selectedPatient.cardNumber})
                 </h3>
-                <div className="space-y-2 max-h-48 overflow-y-auto">
+                <div className="space-y-3 max-h-80 overflow-y-auto">
                   {patientHistory.visits.map((v: any) => (
-                    <div key={v.id} className="p-2.5 rounded-lg bg-slate-50 border text-xs space-y-1">
-                      <div className="flex justify-between font-semibold">
-                        <span>{v.visitNumber}</span>
-                        <span>{new Date(v.visitDate).toLocaleDateString('uz-UZ')}</span>
+                    <div key={v.id} className="p-3 rounded-xl bg-slate-50 border space-y-2 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                        <span>
+                          {v.visitNumber} • {new Date(v.visitDate).toLocaleDateString('uz-UZ')}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-white border text-sky-700">
+                          {String(t(`status.${v.paymentStatus}`, { defaultValue: v.paymentStatus }))} ({Number(v.totalAmount).toLocaleString('uz-UZ')} UZS)
+                        </span>
                       </div>
+
+                      {v.services?.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {v.services.map((s: any) => (
+                            <span key={s.id} className="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">
+                              Navbat #{s.queueNumber}: {s.service?.name} ({s.assignedDoctor?.fullName || s.department})
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
                       {v.consultations?.map((c: any) => (
-                        <div key={c.id} className="text-slate-700">
-                          • {c.doctor?.fullName}: {c.icd10Code ? `[${c.icd10Code}] ` : ''}{c.diagnosis || '-'}
+                        <div key={c.id} className="p-2 rounded bg-white border space-y-0.5">
+                          <div className="font-medium text-sky-800">
+                            {c.doctor?.fullName}: {c.icd10Code ? `[${c.icd10Code}] ` : ''}{c.diagnosis || '-'}
+                          </div>
+                          {c.recommendations && (
+                            <div className="text-slate-600">Tavsiya: {c.recommendations}</div>
+                          )}
+                          {c.prescriptions?.map((rx: any) => (
+                            <div key={rx.id} className="pt-1 mt-1 border-t">
+                              <div className="font-medium text-slate-700">Muolaja qog‘ozi (Retsept):</div>
+                              {rx.items?.map((it: any) => (
+                                <div key={it.id} className="text-slate-600">
+                                  • {it.drugName} ({it.dosage}) — {it.frequency}, {it.duration}
+                                </div>
+                              ))}
+                            </div>
+                          ))}
                         </div>
                       ))}
+
                       {v.labResults?.map((lr: any) => (
-                        <div key={lr.id} className="mt-1 p-1.5 rounded bg-white border">
+                        <div key={lr.id} className="p-2 rounded bg-white border">
                           <div className="font-medium text-sky-700">{lr.visitService?.service?.name}</div>
                           {lr.items?.map((it: any) => (
                             <div key={it.id} className={it.isAbnormal ? 'text-red-600 font-semibold' : 'text-slate-600'}>
@@ -281,6 +312,27 @@ export const ReceptionPanel: React.FC = () => {
                           ))}
                         </div>
                       ))}
+
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {(['visit-summary', 'prescription', 'lab-report'] as const).map((docType) => (
+                          <button
+                            key={docType}
+                            type="button"
+                            onClick={async () => {
+                              const res = await api.get(`/pdf/visit/${v.id}?type=${docType}`, { responseType: 'blob' });
+                              const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+                              window.open(url, '_blank');
+                            }}
+                            className="px-2.5 py-1 bg-white border rounded hover:bg-slate-100 text-[11px] font-medium"
+                          >
+                            {docType === 'visit-summary'
+                              ? 'Umumiy xulosa PDF'
+                              : docType === 'prescription'
+                                ? 'Muolaja qog‘ozi PDF'
+                                : 'Tahlil PDF'}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   ))}
                 </div>

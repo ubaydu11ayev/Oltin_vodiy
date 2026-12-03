@@ -82,6 +82,8 @@ export function createInMemoryPrisma() {
   const patients = [
     { id: 'p-1', cardNumber: 'OV-2026-00001', fullName: 'Sobirov Baxtiyor Olimovich', gender: 'MALE', phone: '+998901234567', bloodType: 'A+', allergies: 'Penitsillin', chronicDiseases: 'Gipertenziya', dateOfBirth: new Date('1985-04-12'), createdAt: new Date() },
     { id: 'p-2', cardNumber: 'OV-2026-00002', fullName: 'Karimova Madina Rustamovna', gender: 'FEMALE', phone: '+998912345678', bloodType: 'O+', allergies: "Yo'q", chronicDiseases: "Yo'q", dateOfBirth: new Date('1994-09-23'), createdAt: new Date() },
+    { id: 'p-3', cardNumber: 'OV-2026-00003', fullName: 'Rustamov Javohir Akmalovich', gender: 'MALE', phone: '+998935551122', bloodType: 'B+', allergies: "Yo'q", chronicDiseases: 'Surunkali gastrit', dateOfBirth: new Date('1989-07-15'), createdAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000) },
+    { id: 'p-4', cardNumber: 'OV-2026-00004', fullName: 'Toshmatova Dilfuza Karimovna', gender: 'FEMALE', phone: '+998947778899', bloodType: 'AB+', allergies: 'Aspirin', chronicDiseases: 'Anemiya', dateOfBirth: new Date('1991-11-03'), createdAt: new Date(Date.now() - 32 * 24 * 60 * 60 * 1000) },
   ];
 
   const icd10 = [
@@ -92,6 +94,8 @@ export function createInMemoryPrisma() {
   ];
 
   const today = new Date();
+  const twoMonthsAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+  const oneMonthAgo = new Date(Date.now() - 32 * 24 * 60 * 60 * 1000);
   const visits: any[] = [
     {
       id: 'v-1',
@@ -126,6 +130,40 @@ export function createInMemoryPrisma() {
       visitDate: today,
       createdAt: today,
       updatedAt: today,
+    },
+    {
+      id: 'v-old-1',
+      visitNumber: 'V-20261004-003',
+      patientId: 'p-3',
+      branchId: branch.id,
+      createdById: 'u-rec',
+      status: 'COMPLETED',
+      paymentStatus: 'PAID',
+      chiefComplaint: 'Oshqozon sohasida og‘riq va jig‘ildon qaynashi',
+      totalAmount: 270000,
+      discountAmount: 0,
+      paidAmount: 270000,
+      debtAmount: 0,
+      visitDate: twoMonthsAgo,
+      createdAt: twoMonthsAgo,
+      updatedAt: twoMonthsAgo,
+    },
+    {
+      id: 'v-old-2',
+      visitNumber: 'V-20261101-005',
+      patientId: 'p-4',
+      branchId: branch.id,
+      createdById: 'u-rec',
+      status: 'COMPLETED',
+      paymentStatus: 'PAID',
+      chiefComplaint: 'Holsizlik, bosh aylanishi',
+      totalAmount: 175000,
+      discountAmount: 0,
+      paidAmount: 175000,
+      debtAmount: 0,
+      visitDate: oneMonthAgo,
+      createdAt: oneMonthAgo,
+      updatedAt: oneMonthAgo,
     },
   ];
 
@@ -186,6 +224,62 @@ export function createInMemoryPrisma() {
       createdAt: today,
       updatedAt: today,
     },
+    {
+      id: 'vs-old-1',
+      visitId: 'v-old-1',
+      serviceId: 'svc-ter',
+      assignedDoctorId: 'u-doc1',
+      orderedById: 'u-rec',
+      department: 'Terapiya',
+      queueNumber: 3,
+      queueStatus: 'DONE',
+      priceAtTime: 120000,
+      discount: 0,
+      createdAt: twoMonthsAgo,
+      updatedAt: twoMonthsAgo,
+    },
+    {
+      id: 'vs-old-2',
+      visitId: 'v-old-1',
+      serviceId: 'svc-uzi',
+      assignedDoctorId: 'u-doc3',
+      orderedById: 'u-rec',
+      department: 'UZI Diagnostika',
+      queueNumber: 2,
+      queueStatus: 'DONE',
+      priceAtTime: 150000,
+      discount: 0,
+      createdAt: twoMonthsAgo,
+      updatedAt: twoMonthsAgo,
+    },
+    {
+      id: 'vs-old-3',
+      visitId: 'v-old-2',
+      serviceId: 'svc-ter',
+      assignedDoctorId: 'u-doc1',
+      orderedById: 'u-rec',
+      department: 'Terapiya',
+      queueNumber: 5,
+      queueStatus: 'DONE',
+      priceAtTime: 120000,
+      discount: 0,
+      createdAt: oneMonthAgo,
+      updatedAt: oneMonthAgo,
+    },
+    {
+      id: 'vs-old-4',
+      visitId: 'v-old-2',
+      serviceId: 'svc-cbc',
+      assignedDoctorId: null,
+      orderedById: 'u-rec',
+      department: 'Laboratoriya',
+      queueNumber: 4,
+      queueStatus: 'DONE',
+      priceAtTime: 55000,
+      discount: 0,
+      createdAt: oneMonthAgo,
+      updatedAt: oneMonthAgo,
+    },
   ];
 
   const consultations: any[] = [
@@ -204,6 +298,36 @@ export function createInMemoryPrisma() {
       createdAt: today,
       updatedAt: today,
     },
+    {
+      id: 'cons-old-1',
+      visitServiceId: 'vs-old-1',
+      visitId: 'v-old-1',
+      patientId: 'p-3',
+      doctorId: 'u-doc1',
+      complaint: 'Oshqozon og‘rig‘i, ovqatdan keyin og‘irlik',
+      examination: 'Epigastral sohada og‘riq seziladi',
+      icd10Code: 'K29.7',
+      icd10Title: 'Gastrit, aniqlanmagan',
+      diagnosis: 'O‘tkir gastrit (2 oy oldingi ko‘rik)',
+      recommendations: 'Parhez (achchiq va yog‘li taomlardan saqlanish), 14 kun davomida muolaja',
+      createdAt: twoMonthsAgo,
+      updatedAt: twoMonthsAgo,
+    },
+    {
+      id: 'cons-old-2',
+      visitServiceId: 'vs-old-3',
+      visitId: 'v-old-2',
+      patientId: 'p-4',
+      doctorId: 'u-doc1',
+      complaint: 'Holsizlik, bosh aylanishi',
+      examination: 'Teri qoplamalari oqargan, A/B 100/65',
+      icd10Code: 'D50.9',
+      icd10Title: 'Temir tanqisligi anemiyasi',
+      diagnosis: 'Temir tanqisligi anemiyasi (1 oy oldingi ko‘rik)',
+      recommendations: 'Temir preparatlari kursi, 1 oydan keyin qon tahlilini qayta topshirish',
+      createdAt: oneMonthAgo,
+      updatedAt: oneMonthAgo,
+    },
   ];
   const prescriptions: any[] = [
     {
@@ -215,13 +339,49 @@ export function createInMemoryPrisma() {
       notes: 'Ovqatdan keyin ichish',
       createdAt: today,
     },
+    {
+      id: 'rx-old-1',
+      consultationId: 'cons-old-1',
+      visitId: 'v-old-1',
+      patientId: 'p-3',
+      doctorId: 'u-doc1',
+      notes: 'Muolaja varaqasi: 14 kunlik kurs',
+      createdAt: twoMonthsAgo,
+    },
+    {
+      id: 'rx-old-2',
+      consultationId: 'cons-old-2',
+      visitId: 'v-old-2',
+      patientId: 'p-4',
+      doctorId: 'u-doc1',
+      notes: 'Muolaja varaqasi: 30 kunlik kurs',
+      createdAt: oneMonthAgo,
+    },
   ];
   const prescriptionItems: any[] = [
     { id: 'rxi-1', prescriptionId: 'rx-1', drugName: 'Enalapril', dosage: '10 mg', frequency: 'Kuniga 1 mahal (ertalab)', duration: '30 kun' },
     { id: 'rxi-2', prescriptionId: 'rx-1', drugName: 'Magniy B6', dosage: '1 tabletka', frequency: 'Kuniga 2 mahal', duration: '14 kun' },
+    { id: 'rxi-3', prescriptionId: 'rx-old-1', drugName: 'Omez (Omeprazol)', dosage: '20 mg', frequency: 'Ovqatdan 30 daq oldin 2 mahal', duration: '14 kun' },
+    { id: 'rxi-4', prescriptionId: 'rx-old-1', drugName: 'Almagel A', dosage: '10 ml', frequency: 'Kuniga 3 mahal', duration: '10 kun' },
+    { id: 'rxi-5', prescriptionId: 'rx-old-2', drugName: 'Sorbifer Durules', dosage: '1 tabletka', frequency: 'Kuniga 2 mahal', duration: '30 kun' },
   ];
-  const labResults: any[] = [];
-  const labResultItems: any[] = [];
+  const labResults: any[] = [
+    {
+      id: 'lr-old-1',
+      visitServiceId: 'vs-old-4',
+      visitId: 'v-old-2',
+      patientId: 'p-4',
+      enteredById: 'u-lab1',
+      status: 'COMPLETED',
+      completedAt: oneMonthAgo,
+      createdAt: oneMonthAgo,
+      updatedAt: oneMonthAgo,
+    },
+  ];
+  const labResultItems: any[] = [
+    { id: 'lri-old-1', labResultId: 'lr-old-1', parameterName: 'Hemoglobin (HGB)', value: '98', unit: 'g/L', refMin: 120, refMax: 160, isAbnormal: true, abnormalFlag: 'LOW', sortOrder: 1 },
+    { id: 'lri-old-2', labResultId: 'lr-old-1', parameterName: 'Leykotsitlar (WBC)', value: '6.2', unit: '10^9/L', refMin: 4.0, refMax: 9.0, isAbnormal: false, abnormalFlag: 'NORMAL', sortOrder: 2 },
+  ];
   const referrals: any[] = [];
   const payments: any[] = [];
   const notifications: any[] = [];

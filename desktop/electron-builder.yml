@@ -1,0 +1,23 @@
+appId: uz.oltinvodiy.clinic
+productName: Oltin Vodiy Klinika
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: "${productName}-Setup-${version}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+publish:
+  provider: generic
+  url: https://updates.oltinvodiy.uz/desktop/
+

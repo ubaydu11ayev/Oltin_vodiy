@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Download, TrendingUp, Users, Wallet, AlertCircle, UserPlus, Trash2 } from 'lucide-react';
+import { Download, TrendingUp, Users, Wallet, AlertCircle, UserPlus, Trash2, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { api } from '../../lib/api';
 
 export const AdminPanel: React.FC = () => {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [msg, setMsg] = useState('');
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [editingPwdUserId, setEditingPwdUserId] = useState<string | null>(null);
+  const [newUserPwd, setNewUserPwd] = useState('');
+  const [showEditPwd, setShowEditPwd] = useState(false);
   const [form, setForm] = useState({
     fullName: '',
     username: '',
@@ -80,6 +84,20 @@ export const AdminPanel: React.FC = () => {
       setMsg("Xodim faolsizlantirildi (ro'yxatdan olib tashlandi)");
       qc.invalidateQueries({ queryKey: ['staff-list'] });
       qc.invalidateQueries({ queryKey: ['doctors'] });
+    },
+  });
+
+  const changePwdMut = useMutation({
+    mutationFn: async ({ id, password }: { id: string; password: string }) =>
+      (await api.patch(`/users/${id}`, { password })).data,
+    onSuccess: (updated) => {
+      setMsg(`${updated.fullName} paroli muvaffaqiyatli yangilandi`);
+      setEditingPwdUserId(null);
+      setNewUserPwd('');
+      setShowEditPwd(false);
+    },
+    onError: (err: any) => {
+      setMsg(err?.response?.data?.message || "Parolni o'zgartirishda xatolik");
     },
   });
 
@@ -179,13 +197,23 @@ export const AdminPanel: React.FC = () => {
             onChange={(e) => setForm({ ...form, username: e.target.value })}
             className="px-3 py-2 border rounded-lg bg-white text-sm"
           />
-          <input
-            type="password"
-            placeholder="Parol (kamida 6 belgi) *"
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            className="px-3 py-2 border rounded-lg bg-white text-sm"
-          />
+          <div className="relative">
+            <input
+              type={showNewPwd ? 'text' : 'password'}
+              placeholder="Parol (kamida 6 belgi) *"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              className="w-full pl-3 pr-9 py-2 border rounded-lg bg-white text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => setShowNewPwd((v) => !v)}
+              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700"
+              title="Parolni ko'rsatish / yashirish"
+            >
+              {showNewPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
           <select
             value={form.role}
             onChange={(e) => setForm({ ...form, role: e.target.value })}
@@ -259,14 +287,56 @@ export const AdminPanel: React.FC = () => {
                   </td>
                   <td className="p-2.5">{u.roomNumber || '-'}</td>
                   <td className="p-2.5 text-right">
-                    {u.role !== 'SUPER_ADMIN' && (
-                      <button
-                        onClick={() => removeStaffMut.mutate(u.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50 border border-red-200 rounded-lg"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> Ayirish
-                      </button>
-                    )}
+                    <div className="inline-flex items-center gap-1.5 justify-end">
+                      {editingPwdUserId === u.id ? (
+                        <div className="inline-flex items-center gap-1">
+                          <div className="relative">
+                            <input
+                              type={showEditPwd ? 'text' : 'password'}
+                              placeholder="Yangi parol..."
+                              value={newUserPwd}
+                              onChange={(e) => setNewUserPwd(e.target.value)}
+                              className="w-36 pl-2 pr-7 py-1 border rounded text-xs bg-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowEditPwd((v) => !v)}
+                              className="absolute right-1.5 top-1.5 text-slate-400 hover:text-slate-700"
+                            >
+                              {showEditPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                          <button
+                            disabled={newUserPwd.length < 6 || changePwdMut.isPending}
+                            onClick={() => changePwdMut.mutate({ id: u.id, password: newUserPwd })}
+                            className="px-2 py-1 text-xs bg-sky-600 text-white rounded hover:bg-sky-700 disabled:opacity-50"
+                          >
+                            Saqlash
+                          </button>
+                          <button
+                            onClick={() => { setEditingPwdUserId(null); setNewUserPwd(''); }}
+                            className="px-2 py-1 text-xs border rounded bg-white"
+                          >
+                            Bekor
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => { setEditingPwdUserId(u.id); setNewUserPwd(''); setShowEditPwd(false); }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-sky-700 hover:bg-sky-50 border border-sky-200 rounded-lg"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" /> Parol
+                        </button>
+                      )}
+                      {u.role !== 'SUPER_ADMIN' && (
+                        <button
+                          onClick={() => removeStaffMut.mutate(u.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50 border border-red-200 rounded-lg"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Ayirish
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
